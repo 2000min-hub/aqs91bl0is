@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#15171c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>해부학 3D</title>
+<meta name="claude:search" content="운동하는 사람을 위한 근골격계 3D 해부학 앱. 인체 모델을 돌리고 근육을 눌러 기시, 정지, 작용과 근섬유 결을 본다. 근육 사전 검색과 퀴즈, 암기카드가 있다. 어두운 배경의 휴대폰용 화면. Anatomy atlas, muscle quiz." />
+  <script>window.ANATOMY_MODELS={"rig":{"barbellCurl":"models/rig-59fba7aa8e7f-barbellCurl.zip","barbellRow":"models/rig-59fba7aa8e7f-barbellRow.zip","benchPress":"models/rig-59fba7aa8e7f-benchPress.zip","bulgarianSplitSquat":"models/rig-59fba7aa8e7f-bulgarianSplitSquat.zip","calfRaise":"models/rig-59fba7aa8e7f-calfRaise.zip","calfStretch":"models/rig-59fba7aa8e7f-calfStretch.zip","common":"models/rig-59fba7aa8e7f-common.zip","crunch":"models/rig-59fba7aa8e7f-crunch.zip","deadlift":"models/rig-59fba7aa8e7f-deadlift.zip","dips":"models/rig-59fba7aa8e7f-dips.zip","doorway":"models/rig-59fba7aa8e7f-doorway.zip","dumbbellFly":"models/rig-59fba7aa8e7f-dumbbellFly.zip","facePull":"models/rig-59fba7aa8e7f-facePull.zip","frontRaise":"models/rig-59fba7aa8e7f-frontRaise.zip","hammerCurl":"models/rig-59fba7aa8e7f-hammerCurl.zip","hamstringStretch":"models/rig-59fba7aa8e7f-hamstringStretch.zip","hipFlexorStretch":"models/rig-59fba7aa8e7f-hipFlexorStretch.zip","hipThrust":"models/rig-59fba7aa8e7f-hipThrust.zip","inclinePress":"models/rig-59fba7aa8e7f-inclinePress.zip","latPulldown":"models/rig-59fba7aa8e7f-latPulldown.zip","lateralRaise":"models/rig-59fba7aa8e7f-lateralRaise.zip","legCurl":"models/rig-59fba7aa8e7f-legCurl.zip","legExtension":"models/rig-59fba7aa8e7f-legExtension.zip","legPress":"models/rig-59fba7aa8e7f-legPress.zip","legRaise":"models/rig-59fba7aa8e7f-legRaise.zip","lunge":"models/rig-59fba7aa8e7f-lunge.zip","oneArmDumbbellRow":"models/rig-59fba7aa8e7f-oneArmDumbbellRow.zip","overheadExtension":"models/rig-59fba7aa8e7f-overheadExtension.zip","plank":"models/rig-59fba7aa8e7f-plank.zip","pullUp":"models/rig-59fba7aa8e7f-pullUp.zip","pushup":"models/rig-59fba7aa8e7f-pushup.zip","rdl":"models/rig-59fba7aa8e7f-rdl.zip","rearDeltFly":"models/rig-59fba7aa8e7f-rearDeltFly.zip","seatedCableRow":"models/rig-59fba7aa8e7f-seatedCableRow.zip","shoulderPress":"models/rig-59fba7aa8e7f-shoulderPress.zip","squat":"models/rig-59fba7aa8e7f-squat.zip","tricepsPushdown":"models/rig-59fba7aa8e7f-tricepsPushdown.zip"}}</script>
+  <script type="module" crossorigin src="./assets/index-DqmpjgOy.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BSCP4qW7.css">
+</head>
+<body>
+<div id="app">
+  <!-- 3D 화면 -->
+  <section id="view3d" class="screen active">
+    <canvas id="c"></canvas>
+    <div id="loading" role="status">3D 모델 불러오는 중…</div>
+    <div class="top-tools">
+      <button disabled id="btn-front" class="chip">앞</button>
+      <button disabled id="btn-back" class="chip">뒤</button>
+      <button disabled id="btn-reset" class="chip">처음</button>
+      <button disabled id="btn-unhide" class="chip hidden">숨긴 근육 보이기</button>
+      <button id="btn-find" class="chip" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>검색</button>
+      <button id="btn-exercise" class="chip" aria-label="운동" aria-expanded="false" aria-controls="exercise-list" disabled>운동</button>
+    </div>
+    <div id="exercise-list" class="hidden" role="group" aria-label="운동 목록"></div>
+    <div id="exercise-message" class="hidden">
+      <span></span>
+      <button class="chip hidden" id="exercise-retry" aria-label="다시 시도">다시 시도</button>
+      <button class="chip" data-leave aria-label="나가기">나가기</button>
+    </div>
+    <div id="exercise-bar" class="hidden" role="group" aria-label="운동 재생">
+      <div class="exercise-title"><strong></strong><span id="exercise-stage"></span>
+        <small><b>●</b> 짧아지는 중　<b>●</b> 늘어나는 중</small>
+      </div>
+      <div id="exercise-info"><span></span><small>계산한 근사치예요</small></div>
+      <div class="exercise-actions">
+        <button class="chip" id="exercise-play" aria-label="멈춤" aria-pressed="false">멈춤</button>
+        <button class="chip" id="exercise-slow" aria-label="느리게 0.5배" aria-pressed="false">0.5배</button>
+        <button class="chip" data-angle="0" aria-label="앞 보기" aria-pressed="false">앞</button>
+        <button class="chip" data-angle="90" aria-label="옆 보기" aria-pressed="false">옆</button>
+        <button class="chip" data-angle="180" aria-label="뒤 보기" aria-pressed="false">뒤</button>
+        <button class="chip" data-leave aria-label="운동 나가기">나가기</button>
+      </div>
+    </div>
+    <div id="find" class="hidden" role="search">
+      <div class="find-bar">
+        <input id="find-input" type="search" placeholder="근육 이름, 작용, 운동" aria-label="근육 검색" autocomplete="off" enterkeyhint="search" />
+        <button id="find-close" aria-label="검색 닫기">×</button>
+      </div>
+      <div id="find-list"></div>
+    </div>
+    <div id="attachment-view" class="hidden" role="group" aria-label="부착부 보기">
+      <span class="dot"></span>
+      <span class="attachment-copy" aria-live="polite" aria-atomic="true">
+        <span class="attachment-name"></span>
+        <span class="attachment-detail"></span>
+      </span>
+      <button disabled data-kind="o">기시</button>
+      <button disabled data-kind="e">정지</button>
+    </div>
+    <div class="layer-tools">
+      <div class="layer-label">층</div>
+      <button disabled class="layer chip on" data-level="1">전체</button>
+      <button disabled class="layer chip" data-level="2">겉 벗기기</button>
+      <button disabled class="layer chip" data-level="3">속근육</button>
+      <button disabled class="layer chip" data-level="4">뼈만</button>
+    </div>
+    <div id="quiz3d-bar" class="hidden"></div>
+  </section>
+
+  <!-- 사전 화면 -->
+  <section id="viewDict" class="screen">
+    <div class="search-wrap"><input id="search" type="search" placeholder="근육 이름 검색 (예: 대흉근, deltoid, 굽힘)" autocomplete="off" /></div>
+    <div id="region-filter" class="chips-row"></div>
+    <div id="dict-list"></div>
+  </section>
+
+  <!-- 퀴즈 화면 -->
+  <section id="viewQuiz" class="screen">
+    <div id="quiz-home">
+      <h2>퀴즈</h2>
+      <button disabled class="big-btn" data-quiz="3d">3D로 근육 이름 맞히기</button>
+      <button class="big-btn" data-quiz="info">기시·정지·작용·신경 맞히기</button>
+      <button class="big-btn" data-quiz="card">암기카드 넘기기</button>
+      <button class="big-btn outline" data-quiz="wrong">틀린 것만 다시 <span id="wrong-count"></span></button>
+      <p class="muted">퀴즈에서 틀린 근육은 이 기기에 저장돼서 "틀린 것만 다시"에 모여요.</p>
+      <p class="credit">만든 사람 <a href="https://www.instagram.com/200000000min/" target="_blank" rel="noopener">@200000000min</a></p>
+      <p class="credit">운동 학습용 자료예요. 의학적 진단이나 치료를 대신하지 않아요.</p>
+      <p class="credit">3D 모델: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a> (<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a> 기반). 근골격계만 골라 줄이고 압축함. 원본과 가공 모델 모두 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+    </div>
+    <div id="quiz-play" class="hidden"></div>
+  </section>
+
+  <!-- 정보 패널 -->
+  <div id="sheet" class="sheet" inert>
+    <button class="sheet-toggle" data-act="toggle" aria-controls="sheet-body" aria-expanded="true" aria-label="정보 패널 접기">›</button>
+    <button class="close-x" data-act="close" aria-label="정보 패널 닫기">×</button>
+    <div id="sheet-body"><div id="sheet-content"></div></div>
+  </div>
+
+  <nav class="tabbar">
+    <button data-tab="view3d" class="on">3D</button>
+    <button data-tab="viewDict">사전</button>
+    <button data-tab="viewQuiz">퀴즈</button>
+  </nav>
+</div>
+</body>
+</html>
